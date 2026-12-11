@@ -1,0 +1,419 @@
+<!DOCTYPE html>
+<html lang="es" data-chain="ALL">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Promos del mes PDV</title>
+<meta name="claude:search" content="Guía móvil de promociones mensuales de dermocosmética para el equipo de impulso en punto de venta. Permite buscar productos por código o nombre, filtrar por campaña, vigencia, laboratorio, marca, categoría y cadena, y ver qué promociones están activas cada día. Prioriza productos y laboratorios por venta, con un calendario del mes y tarjetas tipo fleje de precio; los colores y el logo cambian según la cadena elegida.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..112,400..800&display=swap">
+<style>
+/* VOICE everyday work tool for people on the shop floor, fast to scan one-handed
+   IDEA the promo shelf tag (fleje), in the colours of each chain in a pharmacy aisle: big discount, code, dates
+   PICTURE the month strip: every campaign as a row of days, today marked; then tag cards
+   COLOUR white ground, ink, promo red band, yellow highlight for today; categorical colours per campaign
+   TYPE Archivo condensed 800 for figures and titles + Archivo text
+   LAYOUT phone: red header, day box, month strip, priorities; bottom tab bar. Wide: same column up to 1100px, tabs on top */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#131114);--ink:light-dark(#17161a,#f3efe9);--mut:light-dark(#5d5a62,#b3adb6);--line:light-dark(#e7e3e6,#2c282e);--soft:light-dark(#faf6f4,#1c191d);--red:light-dark(#d92b20,#ff5a4a);--band:light-dark(#d92b20,#9e1f17);--yel:light-dark(#ffd43b,#ffd43b);--chip:light-dark(#f2eeee,#262228)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+:root[data-chain=ALL]{--band:#001689;--solid:#001689;--red:light-dark(#001689,#9aa8ff);--yel:#7bb900}
+:root[data-chain=MED]{--band:#0570b7;--solid:#0570b7;--red:light-dark(#0570b7,#6cb8ff);--yel:#80ba27}
+:root[data-chain=ECO]{--band:#e10d1a;--solid:#d10c18;--red:light-dark(#e10d1a,#ff6a5c);--yel:#ffd43b}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:var(--bg);color:var(--ink)}
+body{font:16px/1.5 Archivo,system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip;padding-bottom:calc(72px + env(safe-area-inset-bottom,0px))}
+h1,h2,h3,.fig{font-stretch:80%;font-weight:800;letter-spacing:-.01em;line-height:1.05;margin:0}
+h2{font-size:26px}h3{font-size:19px}
+button,select,input{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
+.wrap{max-width:1100px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.mut{color:var(--mut)}.nw{white-space:nowrap}.num{font-variant-numeric:tabular-nums}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{background:var(--band);color:#fff;padding-top:max(14px,env(safe-area-inset-top,0px));transition:background .25s}
+.logo{display:inline-flex;align-items:center;background:#fff;border-radius:12px;padding:8px 14px;margin-bottom:12px;height:52px}
+.logo img{height:34px;width:auto;max-width:62vw;display:block}
+.hd{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:12px 20px;padding-bottom:14px}
+.hd h1{font-size:clamp(32px,7vw,48px)}
+.hd p{margin:4px 0 0;opacity:.9;font-size:15px}
+.seg{display:flex;background:rgba(0,0,0,.22);border-radius:12px;padding:4px;gap:2px}
+.seg button{border:0;background:transparent;color:#fff;padding:0 14px;min-height:40px;border-radius:9px;font-weight:600;font-size:15px}
+.seg button[aria-pressed=true]{background:#fff;color:var(--band)}
+nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:20;background:var(--bg);border-top:1px solid var(--line);display:flex;padding-bottom:env(safe-area-inset-bottom,0px)}
+nav.tabs a{flex:1;text-align:center;text-decoration:none;color:var(--mut);font-weight:700;font-size:15px;padding:10px 4px 12px;min-height:56px;display:flex;flex-direction:column;align-items:center;gap:2px}
+nav.tabs a svg{width:22px;height:22px}
+nav.tabs a[aria-current=page]{color:var(--red)}
+@media(min-width:900px){body{padding-bottom:24px}nav.tabs{position:sticky;top:0;bottom:auto;border-top:0;border-bottom:1px solid var(--line)}nav.tabs a{flex-direction:row;justify-content:center;min-height:52px;gap:8px}}
+</style>
+<header>
+  <div class="wrap hd">
+    <div>
+      <div class="logo"><img id="logo" src="logos/fe.png" alt="Farmaenlace"></div>
+      <h1 id="ttl">Promociones del mes</h1>
+      <p id="sub">Cargando promociones…</p>
+    </div>
+    <div class="seg" role="group" aria-label="Cadena">
+      <button id="ch-ALL" data-ch="ALL" aria-pressed="true">Todas</button>
+      <button id="ch-MED" data-ch="MED" aria-pressed="false">Medicity</button>
+      <button id="ch-ECO" data-ch="ECO" aria-pressed="false">Económicas</button>
+    </div>
+  </div>
+</header>
+<nav class="tabs" aria-label="Secciones">
+  <a href="#inicio" id="t-inicio"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18M8 2v4M16 2v4"/></svg>Mes</a>
+  <a href="#productos" id="t-productos"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.6 13.4 13.4 20.6a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8Z"/><circle cx="8" cy="8" r="1.6"/></svg>Productos</a>
+  <a href="#laboratorios" id="t-laboratorios"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Laboratorios</a>
+</nav>
+
+<style>
+main section{display:none;padding-top:18px;padding-bottom:28px}
+main section.on{display:block}
+.day{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:10px;background:var(--yel);color:#17161a;border-radius:16px;padding:10px}
+.day .st{width:44px;height:44px;border-radius:12px;border:0;background:rgba(0,0,0,.08);font-size:22px;font-weight:800}
+.day .st:disabled{opacity:.3}
+.day .big{font-weight:700;font-size:17px;line-height:1.1}.day .big b{font-stretch:75%;font-weight:800;font-size:clamp(40px,9vw,52px);margin-right:6px;vertical-align:-4px}
+.day .sm{font-size:15px}
+.dayact{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 0}
+.go{border:0;background:var(--ink);color:var(--bg);border-radius:12px;min-height:44px;padding:0 16px;font-weight:700}
+.cal{margin-top:22px}
+.cal-h{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin-bottom:10px}
+.cal-h span{font-size:14px}
+.days,.strip{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:2px}
+.days button{border:0;background:none;padding:6px 0 4px;font-size:13px;font-weight:700;color:var(--mut);border-radius:6px;min-height:40px;line-height:1.1}
+.days button small{display:block;font-weight:500;font-size:11px}
+.days button.we{color:var(--ink)}
+.days button.sel{background:var(--yel);color:#17161a}
+@media(max-width:600px){.days button.m{font-size:0}.days button.m small{font-size:0}}
+.crow{display:block;width:100%;text-align:left;border:0;background:none;padding:8px 0;border-top:1px solid var(--line)}
+.crow .lb{display:flex;justify-content:space-between;gap:10px;font-size:15px;margin-bottom:6px}
+.crow .lb b{font-weight:700}
+.strip i{display:block;height:14px;border-radius:3px;background:var(--line)}
+.strip i.sel{outline:2px solid var(--ink);outline-offset:1px}
+.howto{margin-top:20px;background:var(--soft);border-radius:14px;padding:4px 14px;font-size:15px}
+.howto summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center}
+.top{margin-top:26px}
+.trow{display:grid;grid-template-columns:2.2em minmax(0,1fr) auto;gap:10px;align-items:center;padding:10px 0;border-top:1px solid var(--line);width:100%;text-align:left;background:none;border-left:0;border-right:0;border-bottom:0}
+.trow .rk{font-stretch:80%;font-weight:800;font-size:22px;color:var(--red)}
+.trow .nm{font-weight:600;font-size:15px;line-height:1.25}
+.trow .sm{font-size:13px;color:var(--mut)}
+.pill{display:inline-flex;align-items:center;gap:4px;border-radius:999px;padding:2px 9px;font-size:13px;font-weight:700;white-space:nowrap}
+.pA{background:var(--solid);color:#fff}.pB{background:var(--ink);color:var(--bg)}.pC{background:var(--chip);color:var(--ink)}.pN{border:1px dashed var(--mut);color:var(--mut)}
+.disc{font-stretch:75%;font-weight:800;font-size:22px;color:var(--red);white-space:nowrap}
+.cdot{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;vertical-align:0}
+.btn2{border:1px solid var(--line);background:var(--bg);border-radius:12px;min-height:44px;padding:0 16px;font-weight:700;margin-top:12px}
+@media(min-width:900px){.homeg{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:36px;align-items:start}.top{margin-top:0}}
+</style>
+<main class="wrap">
+<section id="inicio">
+  <div class="homeg">
+    <div>
+      <div class="day">
+        <button class="st" id="dprev" aria-label="Día anterior">‹</button>
+        <div>
+          <div class="sm" id="dlabel">Hoy</div>
+          <div class="big" id="dcount">–</div>
+          <div class="sm" id="dnote"></div>
+        </div>
+        <button class="st" id="dnext" aria-label="Día siguiente">›</button>
+      </div>
+      <div class="dayact" id="dayact"></div>
+      <div class="cal">
+        <div class="cal-h"><h2>El mes en un vistazo</h2><span class="mut">Toca un día o una campaña</span></div>
+        <div class="days" id="days"></div>
+        <div id="crows"></div>
+      </div>
+      <details class="howto">
+        <summary>¿Cómo se calcula la prioridad?</summary>
+        <p>Los productos se ordenan por su venta de los últimos 3 meses en la cadena elegida. <b>A</b> son los que juntos suman la primera mitad de la venta, <b>B</b> los que llevan hasta el 80 %, y <b>C</b> el resto. <b>Sin histórico</b> son lanzamientos o códigos sin venta registrada.</p>
+        <p>Los laboratorios se ordenan por la venta total de sus productos en promoción: <b>Prioridad 1</b> llega al 60 % de la venta, <b>Prioridad 2</b> hasta el 85 %.</p>
+      </details>
+    </div>
+    <div class="top">
+      <h2>Prioridades del mes</h2>
+      <p class="mut" style="margin:6px 0 4px;font-size:15px" id="topnote">Los 12 productos con más venta en promoción.</p>
+      <div id="toplist"></div>
+      <button class="btn2" id="seeall">Ver todos los productos</button>
+    </div>
+  </div>
+</section>
+
+<style>
+.bar{position:sticky;top:0;z-index:10;background:var(--bg);padding:10px 0 8px;border-bottom:1px solid var(--line)}
+@media(min-width:900px){.bar{top:53px}}
+.srch{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px}
+.srch input{width:100%;min-height:46px;border:1.5px solid var(--line);border-radius:12px;padding:0 14px;font-size:16px;background:var(--soft)}
+.srch input:focus{border-color:var(--red);outline:0}
+.fbtn{border:0;border-radius:12px;min-height:46px;padding:0 14px;font-weight:700;background:var(--ink);color:var(--bg);white-space:nowrap}
+.fpanel{display:none;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin-top:10px}
+.fpanel.on{display:grid}
+.fpanel label{font-size:13px;font-weight:700;color:var(--mut);display:flex;flex-direction:column;gap:3px}
+.fpanel select{min-height:44px;border:1px solid var(--line);border-radius:10px;padding:0 8px;font-size:16px;background:var(--bg);color:var(--ink)}
+.tg{display:flex;align-items:center;gap:8px;font-size:15px;font-weight:600;min-height:44px}
+.tg input{width:22px;height:22px;accent-color:var(--red)}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.chip{border:0;background:var(--chip);border-radius:999px;padding:6px 12px;font-size:14px;font-weight:600;min-height:34px}
+.chip b{margin-left:6px}
+.rc{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:12px 0 4px;font-size:15px}
+.rc select{border:0;background:none;font-weight:700;font-size:15px;color:var(--ink);min-height:40px}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,330px),1fr));gap:12px;margin-top:8px}
+.card{border:1px solid var(--line);border-radius:16px;overflow:hidden;background:var(--bg);display:flex;flex-direction:column}
+.card .tp{padding:12px 14px 10px}
+.card .meta{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:6px}
+.card h3{font-size:18px;font-stretch:85%;line-height:1.15;overflow-wrap:anywhere}
+.card .br{font-size:14px;color:var(--mut);margin-top:4px}
+.code{display:flex;align-items:center;gap:8px;margin-top:8px;flex-wrap:wrap}
+.code span{font-variant-numeric:tabular-nums;font-weight:700;font-size:17px;letter-spacing:.02em}
+.code button{border:1px solid var(--line);background:var(--bg);border-radius:8px;min-height:34px;padding:0 10px;font-size:13px;font-weight:700}
+.pr{display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px;align-items:center;padding:10px 14px;border-top:1px dashed var(--line);background:var(--soft)}
+.pr.dim{opacity:.45}
+.pr .mv{min-width:4.6em;text-align:center;background:var(--solid);color:#fff;border-radius:10px;padding:6px 8px;line-height:1}
+.pr .mv b{display:block;font-stretch:75%;font-weight:800;font-size:26px}
+.pr .mv small{display:block;font-size:11px;font-weight:600;margin-top:3px}
+.pr .mv.tx{background:var(--ink);color:var(--bg)}
+.pr .ds{font-size:14px;line-height:1.35}
+.pr .ds b{font-size:15px}
+.pr .now{display:inline-block;background:var(--yel);color:#17161a;border-radius:6px;padding:0 6px;font-size:12px;font-weight:800;margin-left:4px}
+.empty{padding:40px 10px;text-align:center;color:var(--mut)}
+</style>
+<section id="productos">
+  <div class="bar">
+    <div class="srch">
+      <input id="q" type="search" placeholder="Busca código, producto o marca" autocomplete="off" aria-label="Buscar">
+      <button class="fbtn" id="fbtn" aria-expanded="false">Filtros</button>
+    </div>
+    <div class="fpanel" id="fpanel">
+      <label>Campaña<select id="f-camp"></select></label>
+      <label>Vigencia<select id="f-vig"></select></label>
+      <label>Laboratorio<select id="f-lab"></select></label>
+      <label>Marca<select id="f-brand"></select></label>
+      <label>Categoría<select id="f-cat"></select></label>
+      <label>Prioridad<select id="f-pri"><option value="">Todas</option><option value="A">A</option><option value="B">B</option><option value="C">C</option><option value="N">Sin histórico</option></select></label>
+      <label class="tg"><input type="checkbox" id="f-day"> <span id="f-daylb">Solo activas el día elegido</span></label>
+    </div>
+    <div class="chips" id="chips"></div>
+  </div>
+  <div class="rc"><span id="rcount" class="num"></span>
+    <label class="mut" style="font-size:14px">Orden <select id="sort"><option value="prio">Prioridad</option><option value="disc">Mayor descuento</option><option value="name">Nombre</option></select></label>
+  </div>
+  <div class="cards" id="cards"></div>
+  <div style="text-align:center"><button class="btn2" id="more" hidden>Mostrar más</button></div>
+</section>
+
+<style>
+.lab{border-top:1px solid var(--line)}
+.lab>button{display:grid;grid-template-columns:2em minmax(0,1fr) auto;gap:4px 10px;align-items:center;width:100%;text-align:left;border:0;background:none;padding:14px 0}
+.lab .rk{font-stretch:75%;font-weight:800;font-size:28px;color:var(--red);grid-row:span 2}
+.lab .nm{font-weight:700;font-size:17px}
+.lab .mt{grid-column:2/4;font-size:14px;color:var(--mut)}
+.meter{height:10px;background:var(--chip);border-radius:5px;overflow:hidden;grid-column:2/4}
+.meter i{display:block;height:100%;background:var(--red);border-radius:5px}
+.lab .tier{font-size:13px}
+.lab .body{display:none;padding:0 0 16px 2.6em}
+.lab.open .body{display:block}
+.bra{display:grid;grid-template-columns:minmax(0,1fr) 5em auto;gap:10px;align-items:center;width:100%;border:0;background:none;text-align:left;padding:8px 0;min-height:44px;font-size:15px;border-top:1px dashed var(--line)}
+.bra .meter{grid-column:auto;height:8px}
+.bra .meter i{background:var(--ink)}
+.lcamp{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.lcamp span{font-size:13px;background:var(--chip);border-radius:999px;padding:3px 10px}
+.labhd{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap;margin-bottom:8px}
+</style>
+<section id="laboratorios">
+  <div class="labhd"><h2>Laboratorios por peso en venta</h2><span class="mut" style="font-size:14px">Venta 3 meses de sus productos en promoción</span></div>
+  <div id="labs"></div>
+</section>
+</main>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fold=s=>String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+const DOW=['dom','lun','mar','mié','jue','vie','sáb'];
+const DOWL=['domingo','lunes','martes','miércoles','jueves','viernes','sábado'];
+const LOGO={ALL:['logos/fe.png','Farmaenlace'],MED:['logos/med.png','Farmacias Medicity'],ECO:['logos/eco.png','Farmacias Económicas']};
+Object.values(LOGO).forEach(l=>{const i=new Image();i.src=l[0]});
+const PAL=['#d92b20','#3b3fd8','#e89a00','#1f9d55','#c2187a','#1590c9','#8a5a2b','#7c3aed','#5b6470','#ef6c1a','#0e7490','#9f1239'];
+const money=v=>'$'+Number(v).toLocaleString('es-EC',{minimumFractionDigits:2,maximumFractionDigits:2});
+const pct=v=>'-'+Math.round(v*100)+'%';
+const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+
+let D,P={},S={chain:store.get('promo.chain')||'ALL',day:1,q:'',f:{camp:'',vig:'',lab:'',brand:'',cat:'',pri:''},onlyDay:false,sort:'prio',shown:40,openLab:null};
+let C={}; // cálculos por cadena
+let campColor={};
+
+const chainOk=p=>S.chain==='ALL'||p.ch.includes(S.chain);
+const sales=pr=>S.chain==='MED'?pr.vm:S.chain==='ECO'?pr.ve:pr.v;
+const discOf=p=>p.t==='pct'?p.val:(p.tot||0);
+function mech(p){
+  if(p.t==='pct')return{b:pct(p.val),s:'descuento',tx:false};
+  if(p.t==='precio')return{b:money(p.val),s:'precio especial'+(p.tot?' ≈ '+pct(p.tot):''),tx:false};
+  const t=String(p.val);return{b:/on ?pack/i.test(t)?'On pack':'Especial',s:t.replace(/^on ?pack\s*/i,'').toLowerCase(),tx:true};
+}
+
+function compute(){
+  const promos=D.promos.filter(chainOk);
+  const by={};promos.forEach(p=>(by[p.c]=by[p.c]||[]).push(p));
+  const prods=Object.keys(by).map(c=>P[c]);
+  const tot=prods.reduce((a,p)=>a+sales(p),0)||1;
+  const sorted=prods.slice().sort((a,b)=>sales(b)-sales(a)||a.n.localeCompare(b.n));
+  const pri={},rank={};let cum=0;
+  sorted.forEach((p,i)=>{const s=sales(p);rank[p.c]=i+1;pri[p.c]=s<=0?'N':cum/tot<.5?'A':cum/tot<.8?'B':'C';cum+=s});
+  const labs={};
+  prods.forEach(p=>{const L=labs[p.lab]=labs[p.lab]||{name:p.lab,v:0,n:0,np:0,brands:{},camps:{}};L.v+=sales(p);L.n++;const B=L.brands[p.b]=L.brands[p.b]||{name:p.b,v:0,n:0};B.v+=sales(p);B.n++;by[p.c].forEach(x=>{L.np++;L.camps[x.camp]=(L.camps[x.camp]||0)+1})});
+  const labList=Object.values(labs).sort((a,b)=>b.v-a.v);let lc=0;
+  labList.forEach((L,i)=>{L.rank=i+1;L.share=L.v/tot;L.tier=lc<.6?1:lc<.85?2:3;lc+=L.share});
+  const labRank={};labList.forEach(L=>labRank[L.name]=L);
+  C={promos,by,prods,sorted,pri,rank,labList,labRank,tot};
+}
+
+/* ---------- encabezado y día ---------- */
+function header(){
+  $('#ttl').textContent='Promos '+D.mesLabel;
+  $('#sub').textContent=`${C.prods.length} productos · ${C.promos.length} promociones · ${C.labList.length} laboratorios`;
+  document.querySelectorAll('.seg button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.ch===S.chain));
+  document.documentElement.dataset.chain=S.chain;const lg=LOGO[S.chain];$('#logo').src=lg[0];$('#logo').alt=lg[1];
+}
+const dateOf=d=>new Date(D.year,D.month-1,d);
+function activeOn(d){return C.promos.filter(p=>p.days.includes(d))}
+function renderDay(){
+  const now=new Date(),inMonth=now.getFullYear()===D.year&&now.getMonth()===D.month-1;
+  const dt=dateOf(S.day),isToday=inMonth&&now.getDate()===S.day;
+  $('#dlabel').textContent=(isToday?'Hoy, ':'')+DOWL[dt.getDay()]+' '+S.day+' de '+D.mesLabel.split(' ')[0].toLowerCase();
+  const act=activeOn(S.day),prods=new Set(act.map(p=>p.c));
+  $('#dcount').innerHTML=`<b class="num">${act.length}</b>promos activas`;
+  let note=prods.size+' productos';
+  if(!inMonth&&now<dateOf(1)){const n=Math.ceil((dateOf(1)-new Date(now.getFullYear(),now.getMonth(),now.getDate()))/864e5);note+=` · el mes arranca en ${n} día${n===1?'':'s'}`}
+  $('#dnote').textContent=note;
+  $('#dprev').disabled=S.day<=1;$('#dnext').disabled=S.day>=D.ndays;
+  const camps={};act.forEach(p=>camps[p.camp]=(camps[p.camp]||0)+1);
+  $('#dayact').innerHTML=Object.entries(camps).sort((a,b)=>b[1]-a[1]).map(([c,n])=>`<button class="chip" data-camp="${esc(c)}"><span class="cdot" style="background:${campColor[c]}"></span>${esc(c)}<b>${n}</b></button>`).join('')+`<button class="go" id="goday">Ver productos del día</button>`;
+  $('#f-daylb').textContent=`Solo activas el ${DOW[dt.getDay()]} ${S.day}`;
+}
+function renderCal(){
+  const n=D.ndays;document.documentElement.style.setProperty('--n',n);
+  let h='';for(let d=1;d<=n;d++){const w=dateOf(d).getDay();const lab=(w===5||d===1||d===n);h+=`<button class="${w===5||w===6?'we ':''}${lab?'':'m '}${d===S.day?'sel':''}" data-day="${d}" aria-label="${DOWL[w]} ${d}">${d}<small>${DOW[w][0].toUpperCase()}</small></button>`}
+  $('#days').innerHTML=h;
+  const camps={};C.promos.forEach(p=>{const c=camps[p.camp]=camps[p.camp]||{n:0,days:new Set()};c.n++;p.days.forEach(d=>c.days.add(d))});
+  $('#crows').innerHTML=Object.entries(camps).sort((a,b)=>b[1].n-a[1].n).map(([c,o])=>{
+    const days=[...o.days].sort((a,b)=>a-b);
+    let s='';for(let d=1;d<=n;d++)s+=`<i${d===S.day?' class="sel"':''} style="${o.days.has(d)?'background:'+campColor[c]:''}"></i>`;
+    return `<button class="crow" data-camp="${esc(c)}"><div class="lb"><b>${esc(c)}</b><span class="mut nw">${o.n} promo${o.n===1?'':'s'} · ${esc(rangeTxt(days))}</span></div><div class="strip">${s}</div></button>`}).join('');
+}
+function rangeTxt(days){
+  if(days.length===D.ndays)return'todo el mes';
+  if(days.every(d=>[5,6].includes(dateOf(d).getDay())))return'vie y sáb';
+  const r=[];let a=days[0],b=a;for(const d of days.slice(1)){if(d===b+1)b=d;else{r.push(a===b?a:a+'–'+b);a=b=d}}r.push(a===b?a:a+'–'+b);return r.join(', ');
+}
+function priPill(c){const p=C.pri[c];return p==='N'?'<span class="pill pN">Sin histórico</span>':`<span class="pill p${p}">${p} · #${C.rank[c]}</span>`}
+function bestPromo(c,day){const l=(C.by[c]||[]).slice();const a=day?l.filter(p=>p.days.includes(day)):[];return(a.length?a:l).sort((x,y)=>discOf(y)-discOf(x))[0]}
+function renderTop(){
+  $('#topnote').textContent=`Los 12 productos con más venta en promoción${S.chain==='ALL'?'':' en '+(S.chain==='MED'?'Medicity':'Económicas')}.`;
+  $('#toplist').innerHTML=C.sorted.slice(0,12).map(p=>{const b=bestPromo(p.c,S.day),m=mech(b);
+    return `<button class="trow" data-code="${esc(p.c)}"><span class="rk num">${C.rank[p.c]}</span><span><span class="nm">${esc(p.n)}</span><br><span class="sm">${esc(p.b)} · ${esc(b.camp)} · ${esc(b.vl)}</span></span><span class="disc">${esc(m.b)}</span></button>`}).join('');
+}
+
+/* ---------- productos ---------- */
+function opts(sel,vals,all,cur){sel.innerHTML=`<option value="">${all}</option>`+vals.map(v=>`<option${v===cur?' selected':''}>${esc(v)}</option>`).join('')}
+function fillFilters(){
+  const u=a=>[...new Set(a)];
+  opts($('#f-camp'),u(C.promos.map(p=>p.camp)).sort(),'Todas',S.f.camp);
+  const vg={};C.promos.forEach(p=>vg[p.vl]=p.days[0]*100+p.days.length);
+  opts($('#f-vig'),Object.keys(vg).sort((a,b)=>vg[a]-vg[b]),'Todas',S.f.vig);
+  opts($('#f-lab'),C.labList.map(l=>l.name),'Todos',S.f.lab);
+  opts($('#f-brand'),u(C.prods.filter(p=>!S.f.lab||p.lab===S.f.lab).map(p=>p.b)).sort(),'Todas',S.f.brand);
+  opts($('#f-cat'),u(C.prods.map(p=>p.cat)).sort(),'Todas',S.f.cat);
+  $('#f-pri').value=S.f.pri;$('#f-day').checked=S.onlyDay;$('#sort').value=S.sort;$('#q').value=S.q;
+}
+const promoMatch=p=>(!S.f.camp||p.camp===S.f.camp)&&(!S.f.vig||p.vl===S.f.vig)&&(!S.onlyDay||p.days.includes(S.day));
+const promoFilt=()=>S.f.camp||S.f.vig||S.onlyDay;
+function results(){
+  const q=fold(S.q).trim(),qs=q.split(/\s+/).filter(Boolean);
+  return C.prods.filter(p=>{
+    if(S.f.lab&&p.lab!==S.f.lab)return false;
+    if(S.f.brand&&p.b!==S.f.brand)return false;
+    if(S.f.cat&&p.cat!==S.f.cat)return false;
+    if(S.f.pri&&C.pri[p.c]!==S.f.pri)return false;
+    if(promoFilt()&&!C.by[p.c].some(promoMatch))return false;
+    if(qs.length){const h=fold(p.n+' '+p.b+' '+p.lab+' '+p.c+' '+p.c.replace(/^0+/,''));if(!qs.every(w=>h.includes(w)))return false}
+    return true;
+  }).sort(S.sort==='name'?(a,b)=>a.n.localeCompare(b.n):S.sort==='disc'?(a,b)=>Math.max(...C.by[b.c].map(discOf))-Math.max(...C.by[a.c].map(discOf))||C.rank[a.c]-C.rank[b.c]:(a,b)=>C.rank[a.c]-C.rank[b.c]);
+}
+function card(p){
+  const L=C.labRank[p.lab];
+  const pr=C.by[p.c].slice().sort((a,b)=>a.days[0]-b.days[0]).map(x=>{const m=mech(x),on=x.days.includes(S.day);
+    return `<div class="pr${promoFilt()&&!promoMatch(x)?' dim':''}"><div class="mv${m.tx?' tx':''}"><b>${esc(m.b)}</b><small>${esc(m.s)}</small></div><div class="ds"><b><span class="cdot" style="background:${campColor[x.camp]}"></span>${esc(x.camp)}</b>${on?'<span class="now">día '+S.day+'</span>':''}<br>${esc(x.vl)}${x.chl!=='Todas las cadenas'?' · '+esc(x.chl):''}</div></div>`}).join('');
+  return `<article class="card"><div class="tp"><div class="meta">${priPill(p.c)}${p.top?'<span class="pill pC">TOP</span>':''}<span class="pill pC">Lab. prioridad ${L.tier}</span></div><h3>${esc(p.n)}</h3><div class="br">${esc(p.b)} · ${esc(p.lab)} · ${esc(p.cat)}${p.sub?' / '+esc(p.sub.toLowerCase()):''}</div><div class="code"><span>${esc(p.c)}</span><button data-copy="${esc(p.c)}">Copiar código</button></div></div>${pr}</article>`;
+}
+function renderList(){
+  const r=results();
+  $('#rcount').textContent=r.length+(r.length===1?' producto':' productos');
+  $('#cards').innerHTML=r.length?r.slice(0,S.shown).map(card).join(''):'<div class="empty">No hay productos con esos filtros. Prueba quitar alguno.</div>';
+  $('#more').hidden=r.length<=S.shown;$('#more').textContent=`Mostrar más (${r.length-S.shown} restantes)`;
+  const ch=[];const lbl={camp:'Campaña',vig:'Vigencia',lab:'Lab',brand:'Marca',cat:'Categoría',pri:'Prioridad'};
+  for(const k in S.f)if(S.f[k])ch.push(`<button class="chip" data-clear="${k}">${lbl[k]}: ${esc(S.f[k]==='N'?'Sin histórico':S.f[k])}<b>✕</b></button>`);
+  if(S.onlyDay)ch.push(`<button class="chip" data-clear="day">Activas el día ${S.day}<b>✕</b></button>`);
+  $('#chips').innerHTML=ch.join('');
+  const nf=ch.length;$('#fbtn').textContent=nf?`Filtros (${nf})`:'Filtros';
+}
+
+/* ---------- laboratorios ---------- */
+function renderLabs(){
+  const max=C.labList[0]?.share||1;
+  $('#labs').innerHTML=C.labList.map(L=>{
+    const bs=Object.values(L.brands).sort((a,b)=>b.v-a.v),bm=bs[0].v||1;
+    return `<div class="lab${S.openLab===L.name?' open':''}"><button data-lab="${esc(L.name)}" aria-expanded="${S.openLab===L.name}"><span class="rk num">${L.rank}</span><span class="nm">${esc(L.name)}</span><span class="pill ${L.tier===1?'pA':L.tier===2?'pB':'pC'} tier">Prioridad ${L.tier}</span><span class="meter"><i style="width:${(L.share/max*100).toFixed(1)}%"></i></span><span class="mt num">${(L.share*100).toFixed(1)} % de la venta · ${L.n} productos · ${L.np} promociones</span></button>
+      <div class="body">${bs.map(B=>`<button class="bra" data-lab="${esc(L.name)}" data-brand="${esc(B.name)}"><span><b>${esc(B.name)}</b> <span class="mut">${B.n} prod.</span></span><span class="meter"><i style="width:${(B.v/bm*100).toFixed(1)}%"></i></span><span class="mut nw num">${(B.v/C.tot*100).toFixed(1)} %</span></button>`).join('')}
+      <div class="lcamp">${Object.entries(L.camps).sort((a,b)=>b[1]-a[1]).map(([c,n])=>`<span><span class="cdot" style="background:${campColor[c]}"></span>${esc(c)} · ${n}</span>`).join('')}</div>
+      <button class="go" style="margin-top:12px" data-labgo="${esc(L.name)}">Ver sus ${L.n} productos</button></div></div>`}).join('');
+}
+
+/* ---------- navegación ---------- */
+const views=['inicio','productos','laboratorios'];
+function route(){
+  const v=views.includes(location.hash.slice(1))?location.hash.slice(1):'inicio';
+  views.forEach(x=>{$('#'+x).classList.toggle('on',x===v);const t=$('#t-'+x);v===x?t.setAttribute('aria-current','page'):t.removeAttribute('aria-current')});
+}
+function go(v){if(location.hash!=='#'+v)location.hash=v;else route();window.scrollTo(0,0)}
+function all(){compute();header();renderDay();renderCal();renderTop();fillFilters();renderList();renderLabs()}
+function resetF(){for(const k in S.f)S.f[k]='';S.onlyDay=false;S.q='';S.shown=40}
+
+document.addEventListener('click',e=>{
+  const t=e.target.closest('button,a');if(!t)return;
+  if(t.dataset.ch){S.chain=t.dataset.ch;store.set('promo.chain',S.chain);S.shown=40;all();return}
+  if(t.dataset.day){S.day=+t.dataset.day;renderDay();renderCal();renderTop();renderList();return}
+  if(t.id==='dprev'&&S.day>1){S.day--;renderDay();renderCal();renderTop();renderList();return}
+  if(t.id==='dnext'&&S.day<D.ndays){S.day++;renderDay();renderCal();renderTop();renderList();return}
+  if(t.id==='goday'){resetF();S.onlyDay=true;fillFilters();renderList();go('productos');return}
+  if(t.dataset.camp){resetF();S.f.camp=t.dataset.camp;if(t.closest('#dayact'))S.onlyDay=true;fillFilters();renderList();go('productos');return}
+  if(t.dataset.code){resetF();S.q=t.dataset.code;fillFilters();renderList();go('productos');return}
+  if(t.id==='seeall'){resetF();fillFilters();renderList();go('productos');return}
+  if(t.dataset.copy){const b=t;navigator.clipboard?.writeText(b.dataset.copy).then(()=>{b.textContent='Copiado ✓'},()=>{b.textContent='Mantén presionado el código'}).finally(()=>setTimeout(()=>b.textContent='Copiar código',1600));return}
+  if(t.dataset.clear){if(t.dataset.clear==='day')S.onlyDay=false;else{S.f[t.dataset.clear]='';if(t.dataset.clear==='lab')S.f.brand=''}S.shown=40;fillFilters();renderList();return}
+  if(t.id==='fbtn'){const p=$('#fpanel'),o=!p.classList.contains('on');p.classList.toggle('on',o);t.setAttribute('aria-expanded',o);return}
+  if(t.id==='more'){S.shown+=40;renderList();return}
+  if(t.dataset.brand){resetF();S.f.lab=t.dataset.lab;S.f.brand=t.dataset.brand;fillFilters();renderList();go('productos');return}
+  if(t.dataset.labgo){resetF();S.f.lab=t.dataset.labgo;fillFilters();renderList();go('productos');return}
+  if(t.dataset.lab){S.openLab=S.openLab===t.dataset.lab?null:t.dataset.lab;renderLabs();return}
+});
+['camp','vig','lab','brand','cat','pri'].forEach(k=>$('#f-'+k).addEventListener('change',e=>{S.f[k]=e.target.value;if(k==='lab')S.f.brand='';S.shown=40;fillFilters();renderList()}));
+$('#f-day').addEventListener('change',e=>{S.onlyDay=e.target.checked;S.shown=40;renderList()});
+$('#sort').addEventListener('change',e=>{S.sort=e.target.value;renderList()});
+let qt;$('#q').addEventListener('input',e=>{clearTimeout(qt);qt=setTimeout(()=>{S.q=e.target.value;S.shown=40;renderList()},120)});
+window.addEventListener('hashchange',route);
+
+fetch('data.json').then(r=>{if(!r.ok)throw new Error(r.status);return r.json()}).then(d=>{
+  D=d;D.products.forEach(p=>P[p.c]=p);
+  const cc={};D.promos.forEach(p=>cc[p.camp]=(cc[p.camp]||0)+1);
+  Object.keys(cc).sort((a,b)=>cc[b]-cc[a]).forEach((c,i)=>campColor[c]=PAL[i%PAL.length]);
+  const now=new Date();S.day=(now.getFullYear()===D.year&&now.getMonth()===D.month-1)?now.getDate():1;
+  all();route();
+}).catch(err=>{$('#sub').textContent='No se pudieron cargar las promociones. Recarga la página.'});
+}
+</script>
+</body>
+</html>
